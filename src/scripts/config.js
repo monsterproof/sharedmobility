@@ -83,5 +83,5 @@ export const PROVIDER_LOGOS = new Set([
 // Logos live in public/logos; BASE_URL makes this work under a GitHub Pages sub path
 export const LOGO_BASE = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/logos`;
 
-// Start view until the browser shares the real position: Bundesplatz, Bern
-export const DEFAULT_LOCATION = { lat: 46.94680, lng: 7.44420 };
+// Start view until the browser shares the real position: Bahnhof Basel SBB (Centralbahnplatz)
+export const DEFAULT_LOCATION = { lat: 47.54780, lng: 7.58950 };
