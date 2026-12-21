@@ -1,0 +1,19 @@
+---
+// Figures for the visible map area; values are filled in by app.js
+const stats = [
+  { id: 'statTotal', label: 'Fahrzeuge' },
+  { id: 'statEBikes', label: 'E-Bikes' },
+  { id: 'statScooters', label: 'E-Scooter' },
+  { id: 'statBikes', label: 'Velos' },
+  { id: 'statCars', label: 'Autos' },
+];
+---
+
+<div class="stats-grid" id="statsGrid">
+  {stats.map(({ id, label }) => (
+    <div class="stat-card">
+      <div class="stat-value" id={id}>-</div>
+      <div class="stat-label">{label}</div>
+    </div>
+  ))}
+</div>

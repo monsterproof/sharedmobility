@@ -1,0 +1,19 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# environment (contains the GBFS e-mail address)
+.env
+.env.*
+!.env.example
+
+# logs and OS files
+npm-debug.log*
+.DS_Store
+
+# old single-file version (has the e-mail address hard-coded); logos now live in public/logos
+/index.html
+/logos/

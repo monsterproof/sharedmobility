@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import ErrorBox from '../components/ErrorBox.astro';
+import Stats from '../components/Stats.astro';
+import Controls from '../components/Controls.astro';
+import MapPanel from '../components/MapPanel.astro';
+import VehicleList from '../components/VehicleList.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="Shared Mobility Basel"
+  description="Velos, E-Bikes, Scooter und Autos zum Mieten in Basel, live mit Reichweite"
+>
+  <Header
+    title="Shared Mobility Basel"
+    subtitle="Velos, Scooter und Autos im Kartenausschnitt, live mit Reichweite"
+  />
+  <ErrorBox />
+  <Stats />
+  <Controls />
+
+  <div class="main-content">
+    <MapPanel />
+    <VehicleList />
+  </div>
+
+  <Footer />
+
+  <!-- Mobile: filters, figures and list move into this slide-in menu -->
+  <div class="drawer" id="drawer"></div>
+</Layout>
+
+<script>
+  import '../scripts/app.js';
+</script>
