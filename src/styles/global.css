@@ -9,6 +9,13 @@
   --ok: #16884e;
   --low: #c27400;
   --bad: #d0312d;
+
+  /* Corners and depth: modest, consistent */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(28, 28, 28, 0.06);
+  --shadow-md: 0 1px 2px rgba(28, 28, 28, 0.05), 0 6px 20px rgba(28, 28, 28, 0.06);
 }
 
 * {
@@ -38,7 +45,7 @@ body {
   gap: 1rem;
   padding-bottom: 0.9rem;
   margin-bottom: 1rem;
-  border-bottom: 2px solid var(--text);
+  border-bottom: 1px solid var(--line);
 }
 
 .header h1 {
@@ -593,7 +600,7 @@ body {
   vertical-align: -3px;
 }
 
-/* Stations: square instead of circle */
+/* Stations: rounded square instead of circle */
 .station-marker {
   border-radius: 0;
   border-color: #fff;
@@ -631,12 +638,6 @@ body {
   border-radius: 0;
 }
 .leaflet-control-layers label { cursor: pointer; }
-
-/* Square corners everywhere, also for Leaflet's own controls and form fields */
-.leaflet-bar, .leaflet-bar a, .leaflet-control-layers, .leaflet-popup-content-wrapper,
-select, input, button {
-  border-radius: 0 !important;
-}
 
 /* Leaflet popup customization */
 .leaflet-popup-content-wrapper {
@@ -734,4 +735,136 @@ select, input, button {
 
 .popup-vehicle-item .range-info {
   font-size: 0.7rem;
+}
+
+/* ---- Rounded corners and soft depth ---- */
+.refresh-btn,
+.menu-btn,
+.control-group select {
+  border-radius: var(--r-sm);
+}
+
+.control-group select {
+  transition: border-color 0.15s;
+}
+
+.control-group select:hover,
+.control-group select:focus {
+  border-color: var(--muted);
+  outline: none;
+}
+
+.refresh-btn {
+  transition: background 0.15s, color 0.15s;
+}
+
+.map-container,
+.list-container {
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.vehicle-card {
+  transition: background 0.12s;
+}
+
+.vehicle-card:last-child {
+  border-bottom: none;
+}
+
+.vehicle-icon {
+  border-radius: var(--r-sm);
+  overflow: visible;
+}
+
+.vehicle-icon .provider-logo {
+  border-radius: calc(var(--r-sm) - 2px);
+}
+
+.tag {
+  border-radius: 4px;
+}
+
+.range-bar,
+.range-bar-fill {
+  border-radius: 2px;
+}
+
+.error-box {
+  border-radius: var(--r-md);
+}
+
+.zoom-hint {
+  border-radius: 999px;
+  box-shadow: var(--shadow-md);
+}
+
+.locate-btn {
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-md);
+}
+
+/* Markers */
+.station-marker {
+  border-radius: 8px;
+}
+
+.marker-count {
+  border-radius: 999px;
+  padding: 0 4px;
+}
+
+.type-badge {
+  border-radius: 50%;
+}
+
+.inline-logo {
+  border-radius: 4px;
+}
+
+/* Leaflet controls and popups */
+.leaflet-bar,
+.leaflet-control-layers {
+  border-radius: var(--r-md) !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-md) !important;
+}
+
+.leaflet-touch .leaflet-bar,
+.leaflet-touch .leaflet-control-layers {
+  border: 1px solid var(--line) !important;
+}
+
+.leaflet-bar a {
+  border-radius: 0 !important;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.popup-content a.app-link {
+  border-radius: var(--r-sm);
+}
+
+@media (max-width: 700px) {
+  /* Full-screen map on phones: no frame */
+  .map-container {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .header {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .drawer .list-container {
+    box-shadow: var(--shadow-sm);
+  }
+
+  .drawer .stat-card .stat-label {
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
 }
