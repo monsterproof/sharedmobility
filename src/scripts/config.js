@@ -21,11 +21,36 @@ export const PROVIDERS = [
   { id: 'sponti', name: 'Sponti-Car' },
 ];
 
-// App links for providers whose GBFS feed has none
-export const APP_FALLBACK = {
-  'lime_basel': { ios: 'https://apps.apple.com/ch/app/id1199780189', web: 'https://www.li.me' },
-  'mobility': { ios: 'https://apps.apple.com/ch/app/id1620189067', web: 'https://www.mobility.ch' },
-  'sponti': { ios: 'https://apps.apple.com/ch/app/id1338748932', web: 'https://app.ibiola.com' },
+// App links the GBFS feeds get wrong or do not have. Checked against the providers'
+// universal-link files (/.well-known/apple-app-site-association and assetlinks.json).
+//   app:   link that opens the app (null: no working app link known)
+//   store: app store pages, web: website
+export const APP_OVERRIDES = {
+  // The feed links to pickebike://…, which the app does not open.
+  // Pick-e-Bike's universal links are https://pickebike.ch/qr/<vehicle> (the QR codes on the bikes).
+  'pickebike_basel': {
+    app: (item) => {
+      const id = (item.rentalUris?.ios || item.rentalUris?.android || '').match(/vehicle_id=([^&]+)/)?.[1];
+      return `https://pickebike.ch/qr/${id || ''}`;
+    },
+  },
+  // No app link in the feed; every lime.bike link is a universal link into the app
+  'lime_basel': {
+    app: () => 'https://lime.bike/',
+    store: { ios: 'https://apps.apple.com/ch/app/id1199780189' },
+    web: 'https://www.li.me',
+  },
+  // Mobility and Sponti publish no app link at all: website, plus the store page
+  'mobility': {
+    app: null,
+    store: { ios: 'https://apps.apple.com/ch/app/id1620189067' },
+    web: 'https://www.mobility.ch',
+  },
+  'sponti': {
+    app: null,
+    store: { ios: 'https://apps.apple.com/ch/app/id1338748932' },
+    web: 'https://app.ibiola.com',
+  },
 };
 
 // Which link of rental_uris / rental_apps to use

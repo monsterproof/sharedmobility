@@ -1,5 +1,5 @@
 // HTML snippets for markers, popups and the list
-import { PROVIDERS, PROVIDER_LOGOS, LOGO_BASE, APP_FALLBACK, PLATFORM, vehicleTypeMap } from './config.js';
+import { PROVIDERS, PROVIDER_LOGOS, LOGO_BASE, APP_OVERRIDES, PLATFORM, vehicleTypeMap } from './config.js';
 import { typeSummary } from './data.js';
 
 export function providerLogo(provider) {
@@ -21,23 +21,29 @@ export function inlineLogo(item) {
 }
 
 // Link into the provider's app: deep link to the vehicle/station if the provider has one,
-// otherwise open the app (or its store page). On a computer: the provider's website.
+// otherwise open the app. Without a working app link: the website (plus the store page).
+// On a computer: the provider's website.
 export function appLink(item) {
   const provider = PROVIDERS.find(p => p.id === item.provider) || {};
-  const fallback = APP_FALLBACK[item.provider] || {};
+  const override = APP_OVERRIDES[item.provider] || {};
   const own = item.rentalUris || {};
-  let href = null;
-  let label = `In ${provider.name || 'App'} öffnen`;
+  const name = provider.name || 'Anbieter';
+  const website = own.web || provider.website || override.web;
 
   if (PLATFORM === 'web') {
-    href = own.web || provider.website || fallback.web;
-    label = `${provider.name || 'Anbieter'}-Website`;
-  } else {
-    const apps = provider.apps?.[PLATFORM];
-    href = own[PLATFORM] || apps?.discovery_uri || fallback[PLATFORM] || apps?.store_uri
-      || own.web || provider.website || fallback.web;
+    return website ? { href: website, label: `${name}-Website`, isApp: false, store: null } : null;
   }
-  return href ? { href, label, store: PLATFORM !== 'web' ? provider.apps?.[PLATFORM]?.store_uri : null } : null;
+
+  const apps = provider.apps?.[PLATFORM];
+  const store = apps?.store_uri || override.store?.[PLATFORM] || null;
+  const appHref = 'app' in override
+    ? (override.app ? override.app(item) : null)
+    : (own[PLATFORM] || apps?.discovery_uri);
+
+  if (appHref) return { href: appHref, label: `In ${name} öffnen`, isApp: true, store };
+  if (website) return { href: website, label: `${name}-Website`, isApp: false, store };
+  if (store) return { href: store, label: `${name}-App laden`, isApp: false, store: null };
+  return null;
 }
 
 // App links (pickebike://, bolt://) open in the same tab, web links in a new one
@@ -129,7 +135,7 @@ export function vehicleGroupMarkerSpec(key, vehicles) {
             <span>${inlineLogo(v)} ${v.typeInfo.emoji} ${v.providerName}</span>
             ${v.rangeKm ? `<span class="range-info">${v.rangeKm} km</span>` : ''}
             ${!v.available ? '<span style="color: var(--bad); font-size: 0.7rem">nicht verfügbar</span>' : ''}
-            ${(() => { const l = appLink(v); return l ? `<a class="row-link" href="${escapeHtml(l.href)}"${linkTarget(l.href)}>${PLATFORM === 'web' ? 'Web' : 'App'} →</a>` : ''; })()}
+            ${(() => { const l = appLink(v); return l ? `<a class="row-link" href="${escapeHtml(l.href)}"${linkTarget(l.href)}>${l.isApp ? 'App' : 'Web'} →</a>` : ''; })()}
           </div>`;
     });
     popup += '</div>';
