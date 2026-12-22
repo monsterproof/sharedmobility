@@ -868,3 +868,64 @@ body {
     white-space: nowrap;
   }
 }
+
+/* ---- Embedded (?embed=1): only map and list, edge to edge ---- */
+.embed body {
+  padding: 0;
+}
+
+.embed .header,
+.embed .stats-grid,
+.embed .controls,
+.embed .footer {
+  display: none;
+}
+
+.embed .main-content {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  gap: 0;
+  grid-template-columns: 1fr 340px;
+}
+
+.embed .map-container,
+.embed .list-container {
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.embed .list-container {
+  border-left: 1px solid var(--line);
+}
+
+.embed #map {
+  min-height: 0;
+}
+
+.embed .error-box {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  margin: 0;
+  z-index: 1050;
+}
+
+/* Narrow dashboard cards: map only */
+@media (max-width: 900px) {
+  .embed .main-content {
+    grid-template-columns: 1fr;
+  }
+
+  .embed .list-container {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .embed .map-container {
+    top: 0;
+  }
+}

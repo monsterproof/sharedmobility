@@ -10,7 +10,27 @@ import {
 import { createBaseMaps, DEFAULT_BASE_MAP } from './basemaps.js';
 
 // State
-let userLocation = { ...DEFAULT_LOCATION };
+// Start point from the URL, e.g. ?lat=47.5596&lng=7.5885&zoom=17 (for devices without GPS,
+// such as a Home Assistant dashboard). With coordinates in the URL the app does not ask for the
+// position; add &locate=1 to ask anyway.
+const urlParams = new URLSearchParams(window.location.search);
+function numberParam(names, min, max) {
+  for (const name of names) {
+    const value = parseFloat(urlParams.get(name));
+    if (Number.isFinite(value) && value >= min && value <= max) return value;
+  }
+  return null;
+}
+const urlLat = numberParam(['lat'], -90, 90);
+const urlLng = numberParam(['lng', 'lon'], -180, 180);
+const urlZoom = numberParam(['zoom', 'z'], 3, 20);
+const hasUrlLocation = urlLat !== null && urlLng !== null;
+const askForPosition = !hasUrlLocation || urlParams.get('locate') === '1';
+// ?embed=1: only map and list; without a refresh button the data reloads every minute
+const isEmbed = urlParams.get('embed') === '1';
+const EMBED_REFRESH_MS = 60 * 1000;
+
+let userLocation = hasUrlLocation ? { lat: urlLat, lng: urlLng } : { ...DEFAULT_LOCATION };
 let allVehicles = [];
 let filteredVehicles = [];
 let map = null;
@@ -21,7 +41,7 @@ let userMarker = null;
 function initMap() {
   map = L.map('map', {
     center: [userLocation.lat, userLocation.lng],
-    zoom: 16,
+    zoom: urlZoom ?? 16,
     zoomControl: true,
   });
 
@@ -339,8 +359,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(fals
 mobileQuery.addEventListener('change', arrangeLayout);
 
 document.getElementById('locateBtn').addEventListener('click', () => {
-  map.setView([userLocation.lat, userLocation.lng], Math.max(map.getZoom(), 16));
-  getUserLocation(); // refresh the position if allowed
+  map.setView([userLocation.lat, userLocation.lng], Math.max(map.getZoom(), urlZoom ?? 16));
+  if (askForPosition) getUserLocation(); // refresh the position if allowed
 });
 
 // Event listeners
@@ -363,6 +383,7 @@ document.addEventListener('DOMContentLoaded', () => {
   new ResizeObserver(() => map.invalidateSize()).observe(document.getElementById('map'));
   // Show what is in view whenever the map is moved or zoomed
   map.on('moveend', applyFilters);
-  getUserLocation();
+  if (askForPosition) getUserLocation();
   fetchAllProviders();
+  if (isEmbed) setInterval(fetchAllProviders, EMBED_REFRESH_MS);
 });
